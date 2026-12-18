@@ -63,12 +63,22 @@ main{padding:26px 30px 50px;min-width:0;max-width:1500px;width:100%;margin:auto}
 
 <section class="page" id="customerhistory"><div class="section-head"><div><h3>কাস্টমার হিস্ট্রি</h3><p>নিবন্ধিত কাস্টমারের নাম, ফোন, ঠিকানা, লগইন সময় ও অর্ডার একসঙ্গে দেখুন।</p></div><div class="toolbar"><input id="customerHistorySearch" placeholder="নাম / মোবাইল / ঠিকানা / Order ID খুঁজুন..." oninput="renderCustomerHistory()"></div></div><div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>কাস্টমার / নাম ও মোবাইল</th><th>ঠিকানা</th><th>অ্যাকাউন্ট / লগইন সময়</th><th>মোট অর্ডার</th><th>টিকিটের বিবরণ</th><th>Order / Booking ID</th><th>মোট টাকা</th></tr></thead><tbody id="customerHistoryRows"></tbody></table></div><div id="customerHistoryEmpty" class="empty" style="display:none">এখনও কোনো কাস্টমার বা অর্ডার হিস্ট্রি নেই।</div></div></section>
 
-<section class="page" id="portal"><div class="welcome"><div><div class="eyebrow">CUSTOMER PORTAL</div><h2>আপনার নিজের টিকিট অ্যাকাউন্ট</h2><p>নিজের নাম, ফোন নম্বর, ঠিকানা ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন বা লগইন করুন।</p></div><div class="medal">♙</div></div><div class="portal-grid"><div class="card"><h3 style="margin-top:0">কাস্টমার লগইন / নতুন অ্যাকাউন্ট</h3><div class="form-grid"><div class="field"><label>১) ফোন নম্বর (বা Customer ID)</label><input id="accountPhone" inputmode="numeric" placeholder="যেমন 017XXXXXXXX বা CUS-XXXXXX"></div><div class="field"><label>২) নিজের নাম (নতুন অ্যাকাউন্টের জন্য)</label><input id="accountName" placeholder="আপনার পূর্ণ নাম"></div></div><div class="field" style="margin-top:12px"><label>৩) ঠিকানা (নতুন অ্যাকাউন্টের জন্য)</label><input id="accountAddress" placeholder="গ্রাম/এলাকা, থানা, জেলা"></div><div class="field" style="margin-top:12px"><label>৪) পাসওয়ার্ড</label><input id="accountPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর"></div><div class="toolbar" style="margin-top:14px"><button class="btn" onclick="registerCustomer()">নতুন অ্যাকাউন্ট খুলুন</button><button class="btn secondary" onclick="loginCustomer()">কাস্টমার লগইন</button><button class="btn danger" onclick="logoutCustomer()">লগআউট</button></div><div class="toolbar" style="margin-top:12px">
+<section class="page" id="portal"><div class="welcome"><div><div class="eyebrow">CUSTOMER PORTAL</div><h2>আপনার নিজের টিকিট অ্যাকাউন্ট</h2><p>নিজের নাম, ফোন নম্বর, ঠিকানা ও পাসওয়ার্ড দিয়ে অ্যাকাউন্ট খুলুন বা লগইন করুন।</p></div><div class="medal">♙</div></div><div class="portal-grid"><div class="card"><h3 style="margin-top:0">কাস্টমার লগইন / নতুন অ্যাকাউন্ট</h3><div class="form-grid"><div class="field"><label>১) ফোন নম্বর (বা Customer ID)</label><input id="accountPhone" inputmode="numeric" placeholder="যেমন 017XXXXXXXX বা CUS-XXXXXX"></div><div class="field"><label>২) নিজের নাম (নতুন অ্যাকাউন্টের জন্য)</label><input id="accountName" placeholder="আপনার পূর্ণ নাম"></div></div><div class="field" style="margin-top:12px"><label>৩) ঠিকানা (নতুন অ্যাকাউন্টের জন্য)</label><input id="accountAddress" placeholder="গ্রাম/এলাকা, থানা, জেলা"></div><div class="field" style="margin-top:12px"><label>৪) পাসওয়ার্ড</label><input id="accountPassword" type="password" placeholder="কমপক্ষে ৬ অক্ষর"></div><div class="toolbar" style="margin-top:14px"><button class="btn" type="button" onclick="registerCustomer()">নতুন অ্যাকাউন্ট সেভ করুন</button><button class="btn secondary" onclick="loginCustomer()">কাস্টমার লগইন</button><button class="btn danger" onclick="logoutCustomer()">লগআউট</button></div><div class="toolbar" style="margin-top:12px">
  <a id="customerDirectLink" class="btn" href="?view=customer#customer-portal" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">↗ অনলাইন স্টোর / কাস্টমার লিংক খুলুন</a>
  <button class="btn secondary" type="button" onclick="copyCustomerPortalLink()">লিংক কপি করুন</button>
-</div><p class="muted" style="font-size:11px">এই লিংক কাস্টমারকে পাঠান। লিংকে ঢুকে তিনি নিজের নাম, ফোন, ঠিকানা ও পাসওয়ার্ড দিয়ে যুক্ত হবেন — সঙ্গে সঙ্গে অ্যাডমিন প্যানেলে দেখা যাবে।</p><p id="accountFeedback" class="muted" style="font-size:12px"></p><div id="accountStatus" class="demo-tag">এখনও লগইন করেননি</div></div><div class="card"><h3 style="margin-top:0">আমার অনলাইন অর্ডার</h3><p class="muted" style="font-size:11px">লগইন করলে আপনার কেনা টিকিট, অর্ডার আইডি ও ক্লেইম কোড এখানে দেখা যাবে।</p><div id="myPurchases" class="empty">কাস্টমার লগইন করুন।</div></div></div><div class="card" style="margin-top:15px"><div class="section-head" style="margin-top:0"><div><h3>প্রকাশিত লটারি রেজাল্ট ও প্রাইজ</h3><p>দোকানদার প্রকাশ করলে এখানে তিন ধরনের ফলাফল ও প্রাইজের ছবি দেখতে পাবেন। ছবিতে ক্লিক করলে বড় করে খুলবে।</p></div></div><div id="customerResults" class="result-gallery"></div></div><div class="card" style="margin-top:15px"><div class="section-head" style="margin-top:0"><div><h3>দোকানদারের সঙ্গে সরাসরি চ্যাট</h3><p>আপনার মেসেজ দোকানদারের চ্যাট ইনবক্সে দেখা যাবে। দোকানদার এখানেই রিপ্লাই করতে পারবেন।</p></div><span class="status">Customer Support</span></div><div id="customerChatMessages" class="portal-chat"><div class="empty">চ্যাট করতে আগে কাস্টমার লগইন করুন।</div></div><div class="chat-send"><input id="customerChatInput" placeholder="দোকানদারকে মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendCustomerMessage()"><button class="btn" onclick="sendCustomerMessage()">পাঠান</button></div></div></section>
+</div><p class="muted" style="font-size:11px">এই লিংক কাস্টমারকে পাঠান। লিংকে ঢুকে তিনি নিজের নাম, ফোন, ঠিকানা ও পাসওয়ার্ড দিয়ে যুক্ত হবেন — সঙ্গে সঙ্গে অ্যাডমিন প্যানেলে দেখা যাবে।</p><p id="accountFeedback" class="muted" style="font-size:12px"></p><div id="accountStatus" class="demo-tag">এখনও লগইন করেননি</div></div><div class="card"><h3 style="margin-top:0">আমার অনলাইন অর্ডার</h3><p class="muted" style="font-size:11px">লগইন করলে আপনার কেনা টিকিট, অর্ডার আইডি ও ক্লেইম কোড এখানে দেখা যাবে।</p><div id="myPurchases" class="empty">কাস্টমার লগইন করুন।</div></div></div><div class="card" style="margin-top:15px"><div class="section-head" style="margin-top:0"><div><h3>প্রকাশিত লটারি রেজাল্ট ও প্রাইজ</h3><p>দোকানদার প্রকাশ করলে এখানে তিন ধরনের ফলাফল ও প্রাইজের ছবি দেখতে পাবেন। ছবিতে ক্লিক করলে বড় করে খুলবে।</p></div></div><div id="customerResults" class="result-gallery"></div></div><div class="card" style="margin-top:15px"><div class="section-head" style="margin-top:0"><div><h3>দোকানদারের সঙ্গে সরাসরি চ্যাট</h3><p>আপনার মেসেজ দোকানদারের চ্যাট ইনবক্সে দেখা যাবে। দোকানদার এখানেই রিপ্লাই করতে পারবেন।</p></div><span class="status">Customer Support</span></div><div id="customerChatMessages" class="portal-chat"><div class="empty">চ্যাট করতে আগে কাস্টমার লগইন করুন।</div></div><div class="quick" style="padding:8px 10px 0">
+ <button type="button" onclick="quickCustMsg('Hi, টিকিট নিতে চাই')">Hi, টিকিট নিতে চাই</button>
+ <button type="button" onclick="quickCustMsg('আমার অর্ডার কবে Confirm হবে?')">অর্ডার স্ট্যাটাস</button>
+ <button type="button" onclick="quickCustMsg('পেমেন্ট কীভাবে করব?')">পেমেন্ট তথ্য</button>
+</div>
+<div class="chat-send"><input id="customerChatInput" placeholder="দোকানদারকে মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendCustomerMessage()"><button class="btn" type="button" onclick="sendCustomerMessage()">পাঠান</button></div></div></section>
 
-<section class="page" id="adminchat"><div class="section-head"><div><h3>কাস্টমার চ্যাট ইনবক্স</h3><p>কাস্টমারের মেসেজ দেখুন এবং দোকানদারের পক্ষ থেকে রিপ্লাই দিন।</p></div><span class="status">Admin Reply</span></div><div class="card inbox-layout"><div><h3 style="margin-top:0">কাস্টমার তালিকা</h3><div id="chatCustomerList" class="inbox-list"></div></div><div><h3 id="adminChatTitle" style="margin-top:0">একজন কাস্টমার বেছে নিন</h3><div id="adminChatMessages" class="portal-chat"><div class="empty">কাস্টমারের নাম/নম্বর নির্বাচন করুন।</div></div><div class="chat-send"><input id="adminChatInput" placeholder="কাস্টমারকে রিপ্লাই লিখুন..." onkeydown="if(event.key==='Enter')sendAdminReply()"><button class="btn" onclick="sendAdminReply()">রিপ্লাই পাঠান</button></div></div></div></section>
+<section class="page" id="adminchat"><div class="section-head"><div><h3>কাস্টমার চ্যাট ইনবক্স</h3><p>কাস্টমারের মেসেজ দেখুন এবং দোকানদারের পক্ষ থেকে রিপ্লাই দিন।</p></div><span class="status">Admin Reply</span></div><div class="card inbox-layout"><div><h3 style="margin-top:0">কাস্টমার তালিকা</h3><div id="chatCustomerList" class="inbox-list"></div></div><div><h3 id="adminChatTitle" style="margin-top:0">একজন কাস্টমার বেছে নিন</h3><div id="adminChatMessages" class="portal-chat"><div class="empty">কাস্টমারের নাম/নম্বর নির্বাচন করুন।</div></div><div class="quick" style="padding:8px 10px 0">
+ <button type="button" onclick="quickAdminMsg('নমস্কার! আপনার অর্ডার চেক করছি।')">নমস্কার! চেক করছি</button>
+ <button type="button" onclick="quickAdminMsg('আপনার টিকিট Confirm হয়েছে।')">টিকিট Confirm</button>
+ <button type="button" onclick="quickAdminMsg('পেমেন্ট স্ক্রিনশট পাঠান।')">পেমেন্ট তথ্য</button>
+</div>
+<div class="chat-send"><input id="adminChatInput" placeholder="কাস্টমারকে রিপ্লাই লিখুন..." onkeydown="if(event.key==='Enter')sendAdminReply()"><button class="btn" type="button" onclick="sendAdminReply()">রিপ্লাই পাঠান</button></div></div></div></section>
 
 <section class="page" id="results"><div class="grid2"><div class="card"><h3 style="margin-top:0">ড্র ফলাফল প্রকাশ</h3><div class="form-grid"><div class="field"><label>লটারির ধরন (৩টি আলাদা বিভাগ)</label><select id="resultType"><option value="লটারি টাইপ ১">লটারি টাইপ ১</option><option value="লটারি টাইপ ২">লটারি টাইপ ২</option><option value="লটারি টাইপ ৩">লটারি টাইপ ৩</option></select></div><div class="field"><label>লটারি কোড</label><input id="resultCode" value="52D"></div><div class="field"><label>বিজয়ী নম্বর</label><input id="resultNumber" placeholder="যেমন 22533"></div><div class="field"><label>বিজয়ী সিরিজ</label><input id="resultSeries" placeholder="যেমন A"></div><div class="field"><label>ড্র-এর সময়</label><select id="resultDraw"><option>1:00 PM</option><option>6:00 PM</option><option>8:00 PM</option></select></div><div class="field"><label>প্রাইজের ধরন</label><select id="prizeType"><option>বড় প্রাইজ</option><option>ছোট প্রাইজ</option><option>অন্যান্য প্রাইজ</option></select></div><div class="field"><label>প্রাইজের পরিমাণ / বিবরণ</label><input id="prizeText" placeholder="যেমন ₹১০,০০০ / ₹৫০০"></div></div><div class="upload-box"><label>রেজাল্টের ছবি আপলোড</label><input id="resultImageFile" type="file" accept="image/*" onchange="previewImage(this,'resultPreview')"><img id="resultPreview" class="preview-img" style="display:none"></div><div class="upload-box"><label>বড় / ছোট প্রাইজের ছবি আপলোড</label><input id="prizeImageFile" type="file" accept="image/*" onchange="previewImage(this,'prizePreview')"><img id="prizePreview" class="preview-img" style="display:none"></div><button class="btn" style="margin-top:14px" onclick="publishResult()">ফলাফল প্রকাশ করুন</button></div><div class="card"><h3 style="margin-top:0">ক্লেইম যাচাই</h3><div class="field"><label>কাস্টমারের Prize Claim ID</label><input id="claimId" placeholder="কাস্টমারের পোর্টাল থেকে ID লিখুন"></div><button class="btn secondary" style="margin-top:12px" onclick="verifyClaim()">ID যাচাই করে প্রাইজ প্রদান</button><p id="claimFeedback" class="muted" style="font-size:12px"></p></div></div><div class="card" style="margin-top:16px"><div class="section-head" style="margin-top:0"><div><h3>প্রকাশিত ফলাফল</h3><p>ফলাফল তালিকা</p></div></div><div id="resultList"></div></div></section>
 
@@ -127,8 +137,8 @@ let adminCreds=JSON.parse(localStorage.getItem('rl_admin_creds')||'null')||{id:'
 let isAdminLoggedIn=sessionStorage.getItem('rl_admin_auth')==='1';
 
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function save(){localStorage.setItem('rl_sets',JSON.stringify(sets));localStorage.setItem('rl_sales',JSON.stringify(sales));localStorage.setItem('rl_results',JSON.stringify(results));localStorage.setItem('rl_chats',JSON.stringify(chats))}
-function saveCustomers(){localStorage.setItem('rl_customers',JSON.stringify(rlCustomers));localStorage.setItem('rl_current',rlCurrent)}
+function save(){localStorage.setItem('rl_sets',JSON.stringify(sets));localStorage.setItem('rl_sales',JSON.stringify(sales));localStorage.setItem('rl_results',JSON.stringify(results));localStorage.setItem('rl_chats',JSON.stringify(chats));if(typeof broadcastState==='function')broadcastState()}
+function saveCustomers(){localStorage.setItem('rl_customers',JSON.stringify(rlCustomers));localStorage.setItem('rl_current',rlCurrent);if(typeof broadcastState==='function')broadcastState()}
 function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toastT);window._toastT=setTimeout(()=>e.style.display='none',2600)}
 
@@ -216,8 +226,11 @@ function openCustomerRegisterLink(){
  window.open(url,'_blank','noopener');
 }
 function syncCustomerLinkField(){
+ const url=getCustomerPortalUrl();
  const el=document.getElementById('customerDirectLink');
- if(el)el.href=getCustomerPortalUrl();
+ if(el)el.href=url;
+ const sel=document.getElementById('settingsCustomerLink');
+ if(sel)sel.href=url;
 }
 function applyCustomerViewMode(){
  syncCustomerLinkField();
@@ -335,9 +348,11 @@ function registerCustomer(){
  rlCustomers.push(cust);
  rlCurrent=phone;
  saveCustomers();
+ localStorage.setItem('rl_last_sync', String(Date.now()));
  notifyAdminNewCustomer(cust,'যুক্ত হয়েছেন');
  renderAll();
- document.getElementById('accountFeedback').textContent=`অ্যাকাউন্ট তৈরি হয়েছে! Customer ID: ${cust.id} — অ্যাডমিন প্যানেলে যুক্ত হয়েছে।`;
+ const fb=document.getElementById('accountFeedback');
+ if(fb){fb.style.color='#82edc5';fb.textContent=`অ্যাকাউন্ট সেভ হয়েছে! Customer ID: ${cust.id} — এখন আপনি টিকিট কিনতে ও চ্যাট করতে পারবেন।`;}
 }
 
 function loginCustomer(){
@@ -377,7 +392,7 @@ function orderTicket(i){
 
 function openChatArea(){go('portal')}
 function getThread(phone){return chats.filter(c=>c.phone===phone)}
-function sendCustomerMessage(){if(!rlCurrent){toast('চ্যাট করতে কাস্টমার লগইন করুন।');go('portal');return}let el=document.getElementById('customerChatInput'),text=el.value.trim();if(!text)return;chats.push({phone:rlCurrent,from:'customer',text,time:new Date().toLocaleString('bn-BD')});el.value='';save();renderCustomerChat();renderAdminInbox()}
+function sendCustomerMessage(){if(!rlCurrent){toast('চ্যাট করতে কাস্টমার লগইন করুন।');go('portal');return}let el=document.getElementById('customerChatInput'),text=el.value.trim();if(!text)return;chats.push({phone:rlCurrent,from:'customer',text,time:new Date().toLocaleString('bn-BD')});activeChatCustomer=rlCurrent;el.value='';save();renderCustomerChat();renderAdminInbox();toast('মেসেজ পাঠানো হয়েছে')}
 function renderCustomerChat(){let box=document.getElementById('customerChatMessages');if(!box)return;if(!rlCurrent){box.innerHTML='<div class="empty">চ্যাট করতে আগে কাস্টমার পোর্টালে লগইন করুন।</div>';return}let thread=getThread(rlCurrent);box.innerHTML=thread.length?thread.map(c=>`<div class="bubble ${c.from==='customer'?'me':''}"><div>${escapeHtml(c.text)}</div><small class="muted">${c.from==='admin'?'দোকানদার':'আপনি'} • ${escapeHtml(c.time||'')}</small></div>`).join(''):'<div class="empty">দোকানদারকে প্রথম মেসেজ পাঠান।</div>';box.scrollTop=box.scrollHeight}
 
 function renderAdminInbox(){
@@ -415,6 +430,88 @@ window.addEventListener('storage',e=>{
   renderAll();
  }
 });
+
+
+const rlChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('rak_book_lottery_sync') : null;
+function broadcastState(){
+ try{
+  const payload = {
+   ts: Date.now(),
+   sets, sales, results, chats, customers: rlCustomers
+  };
+  localStorage.setItem('rl_sync_ping', JSON.stringify({ts: payload.ts}));
+  if(rlChannel) rlChannel.postMessage({type:'state_update', ts: payload.ts});
+ }catch(e){}
+}
+function pullLatestState(){
+ try{
+  const rawCust = localStorage.getItem('rl_customers');
+  const rawSales = localStorage.getItem('rl_sales');
+  const rawChats = localStorage.getItem('rl_chats');
+  const rawSets = localStorage.getItem('rl_sets');
+  const rawRes = localStorage.getItem('rl_results');
+  let changed = false;
+  if(rawCust){
+   const parsed = JSON.parse(rawCust);
+   if(JSON.stringify(parsed) !== JSON.stringify(rlCustomers)){
+    if(parsed.length > rlCustomers.length && parsed.length > lastSeenCustomerCount){
+     notifyAdminNewCustomer(parsed[parsed.length-1], 'যুক্ত হয়েছেন');
+    }
+    rlCustomers = parsed;
+    changed = true;
+   }
+  }
+  if(rawSales){
+   const parsed = JSON.parse(rawSales);
+   if(JSON.stringify(parsed) !== JSON.stringify(sales)){ sales = parsed; changed = true; }
+  }
+  if(rawChats){
+   const parsed = JSON.parse(rawChats);
+   if(JSON.stringify(parsed) !== JSON.stringify(chats)){ chats = parsed; changed = true; }
+  }
+  if(rawSets){
+   const parsed = JSON.parse(rawSets);
+   if(JSON.stringify(parsed) !== JSON.stringify(sets)){ sets = parsed; changed = true; }
+  }
+  if(rawRes){
+   const parsed = JSON.parse(rawRes);
+   if(JSON.stringify(parsed) !== JSON.stringify(results)){ results = parsed; changed = true; }
+  }
+  if(changed) renderAll();
+ }catch(e){}
+}
+if(rlChannel){
+ rlChannel.onmessage = (ev)=>{ if(ev && ev.data && ev.data.type==='state_update') pullLatestState(); };
+}
+setInterval(pullLatestState, 1500);
+
+
+let authMode = 'register';
+function switchAuthMode(mode){
+ authMode = mode;
+ const isReg = mode === 'register';
+ document.getElementById('regNameField').style.display = isReg ? '' : 'none';
+ document.getElementById('regAddrField').style.display = isReg ? '' : 'none';
+ document.getElementById('tabRegBtn').className = isReg ? 'btn' : 'btn secondary';
+ document.getElementById('tabLoginBtn').className = isReg ? 'btn secondary' : 'btn';
+ const pBtn = document.getElementById('primaryAuthBtn');
+ if(pBtn){
+  pBtn.textContent = isReg ? 'নতুন অ্যাকাউন্ট সেভ করুন' : 'লগইন করুন';
+  pBtn.onclick = isReg ? registerCustomer : loginCustomer;
+ }
+}
+function quickCustMsg(txt){
+ const el = document.getElementById('customerChatInput');
+ if(!el) return;
+ el.value = txt;
+ sendCustomerMessage();
+}
+function quickAdminMsg(txt){
+ const el = document.getElementById('adminChatInput');
+ if(!el) return;
+ el.value = txt;
+ sendAdminReply();
+}
 
 renderAll();loadResetSchedule();runAutoReset();updateOrderModeUI();applyCustomerViewMode();syncCustomerLinkField();setInterval(runAutoReset,15000);
 </script></body></html>
