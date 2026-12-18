@@ -73,7 +73,7 @@ main{padding:26px 30px 50px;min-width:0;max-width:1500px;width:100%;margin:auto}
 </div>
 <div class="chat-send"><input id="customerChatInput" placeholder="দোকানদারকে মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')sendCustomerMessage()"><button class="btn" type="button" onclick="sendCustomerMessage()">পাঠান</button></div></div></section>
 
-<section class="page" id="adminchat"><div class="section-head"><div><h3>কাস্টমার চ্যাট ইনবক্স</h3><p>কাস্টমারের মেসেজ দেখুন এবং দোকানদারের পক্ষ থেকে রিপ্লাই দিন।</p></div><span class="status">Admin Reply</span></div><div class="card inbox-layout"><div><h3 style="margin-top:0">কাস্টমার তালিকা</h3><div id="chatCustomerList" class="inbox-list"></div></div><div><h3 id="adminChatTitle" style="margin-top:0">একজন কাস্টমার বেছে নিন</h3><div id="adminChatMessages" class="portal-chat"><div class="empty">কাস্টমারের নাম/নম্বর নির্বাচন করুন।</div></div><div class="quick" style="padding:8px 10px 0">
+<section class="page" id="adminchat"><div class="section-head"><div><h3>কাস্টমার চ্যাট ইনবক্স</h3><p>কাস্টমারের মেসেজ দেখুন এবং দোকানদারের পক্ষ থেকে রিপ্লাই দিন।</p></div><span class="status">Admin Reply</span></div><div class="card inbox-layout"><div><h3 style="margin-top:0">কাস্টমার তালিকা</h3><div id="chatCustomerList" class="inbox-list"></div></div><div><div id="adminCustomerDetails" class="ticket-customer-note" style="padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px">কাস্টমারের তথ্য দেখতে তালিকা থেকে একজনকে নির্বাচন করুন।</div><h3 id="adminChatTitle" style="margin-top:0">একজন কাস্টমার বেছে নিন</h3><div id="adminChatMessages" class="portal-chat"><div class="empty">কাস্টমারের নাম/নম্বর নির্বাচন করুন।</div></div><div class="quick" style="padding:8px 10px 0">
  <button type="button" onclick="quickAdminMsg('নমস্কার! আপনার অর্ডার চেক করছি।')">নমস্কার! চেক করছি</button>
  <button type="button" onclick="quickAdminMsg('আপনার টিকিট Confirm হয়েছে।')">টিকিট Confirm</button>
  <button type="button" onclick="quickAdminMsg('পেমেন্ট স্ক্রিনশট পাঠান।')">পেমেন্ট তথ্য</button>
@@ -137,8 +137,26 @@ let adminCreds=JSON.parse(localStorage.getItem('rl_admin_creds')||'null')||{id:'
 let isAdminLoggedIn=sessionStorage.getItem('rl_admin_auth')==='1';
 
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function save(){localStorage.setItem('rl_sets',JSON.stringify(sets));localStorage.setItem('rl_sales',JSON.stringify(sales));localStorage.setItem('rl_results',JSON.stringify(results));localStorage.setItem('rl_chats',JSON.stringify(chats));if(typeof broadcastState==='function')broadcastState()}
-function saveCustomers(){localStorage.setItem('rl_customers',JSON.stringify(rlCustomers));localStorage.setItem('rl_current',rlCurrent);if(typeof broadcastState==='function')broadcastState()}
+function save(){
+ try{
+  localStorage.setItem('rl_sets',JSON.stringify(sets));
+  localStorage.setItem('rl_sales',JSON.stringify(sales));
+  localStorage.setItem('rl_results',JSON.stringify(results));
+  localStorage.setItem('rl_chats',JSON.stringify(chats));
+  if(typeof broadcastState==='function')broadcastState();
+  return true;
+ }catch(err){console.error('ERP save failed:',err);toast('ডেটা সেভ হয়নি। ব্রাউজারের স্টোরেজ খালি আছে কি না দেখুন।');return false;}
+}
+function saveCustomers(){
+ try{
+  const customerJson=JSON.stringify(rlCustomers);
+  localStorage.setItem('rl_customers',customerJson);
+  localStorage.setItem('rl_current',rlCurrent);
+  if(localStorage.getItem('rl_customers')!==customerJson)throw new Error('Customer data verification failed');
+  if(typeof broadcastState==='function')broadcastState();
+  return true;
+ }catch(err){console.error('Customer save failed:',err);toast('কাস্টমার তথ্য সেভ হয়নি। স্টোরেজ বা ব্রাউজার সেটিংস পরীক্ষা করুন।');return false;}
+}
 function bn(n){return String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d])}
 function toast(t){let e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(window._toastT);window._toastT=setTimeout(()=>e.style.display='none',2600)}
 
@@ -334,38 +352,40 @@ function closeImage(e){if(e)e.stopPropagation();document.getElementById('imageLi
 function previewImage(input,id){let f=input.files&&input.files[0];if(!f)return;if(f.size>1500000){toast('ছবির সাইজ ১.৫ MB-এর কম রাখুন');input.value='';return}let reader=new FileReader();reader.onload=()=>{let img=document.getElementById(id);img.src=reader.result;img.style.display='block'};reader.readAsDataURL(f)}
 
 function registerCustomer(){
- const phone=document.getElementById('accountPhone').value.trim();
- const name=document.getElementById('accountName').value.trim();
- const address=document.getElementById('accountAddress').value.trim();
- const pass=document.getElementById('accountPassword').value;
- if(!/^[0-9]{10,15}$/.test(phone)){document.getElementById('accountFeedback').textContent='সঠিক ১০–১৫ সংখ্যার মোবাইল নম্বর দিন।';return}
- if(name.length<2){document.getElementById('accountFeedback').textContent='কাস্টমারের নিজের নাম লিখুন।';return}
- if(address.length<4){document.getElementById('accountFeedback').textContent='সম্পূর্ণ ঠিকানা লিখুন।';return}
- if(pass.length<6){document.getElementById('accountFeedback').textContent='কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।';return}
- if(rlCustomers.some(c=>c.phone===phone)){document.getElementById('accountFeedback').textContent='এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।';return}
+ const feedback=document.getElementById('accountFeedback');
+ const phone=document.getElementById('accountPhone')?.value.trim()||'';
+ const name=document.getElementById('accountName')?.value.trim()||'';
+ const address=document.getElementById('accountAddress')?.value.trim()||'';
+ const pass=document.getElementById('accountPassword')?.value||'';
+ const fail=msg=>{if(feedback){feedback.style.color='var(--red)';feedback.textContent=msg;}return false;};
+ if(!/^[0-9]{10,15}$/.test(phone))return fail('সঠিক ১০–১৫ সংখ্যার মোবাইল নম্বর দিন (শুধু সংখ্যা)।');
+ if(name.length<2)return fail('কাস্টমারের নিজের নাম লিখুন।');
+ if(address.length<4)return fail('সম্পূর্ণ ঠিকানা লিখুন।');
+ if(pass.length<6)return fail('কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।');
+ if(rlCustomers.some(c=>String(c.phone)===phone))return fail('এই নম্বরে ইতিমধ্যে অ্যাকাউন্ট আছে। লগইন করুন।');
  const nowStr=new Date().toLocaleString('bn-BD');
- const cust={id:'CUS-'+Math.random().toString(36).slice(2,8).toUpperCase(),phone,name,address,password:pass,created:nowStr,lastLogin:nowStr};
+ const cust={id:'CUS-'+(crypto.randomUUID?crypto.randomUUID().slice(0,8):Math.random().toString(36).slice(2,10)).toUpperCase(),phone,name,address,password:pass,created:nowStr,lastLogin:nowStr};
  rlCustomers.push(cust);
- rlCurrent=phone;
- saveCustomers();
- localStorage.setItem('rl_last_sync', String(Date.now()));
+ const previousCurrent=rlCurrent;rlCurrent=phone;
+ if(!saveCustomers()){rlCustomers.pop();rlCurrent=previousCurrent;return fail('অ্যাকাউন্ট সেভ করা যায়নি। আবার চেষ্টা করুন; ব্রাউজারের স্টোরেজ/প্রাইভেট মোড পরীক্ষা করুন।');}
+ activeChatCustomer=phone;
  notifyAdminNewCustomer(cust,'যুক্ত হয়েছেন');
  renderAll();
- const fb=document.getElementById('accountFeedback');
- if(fb){fb.style.color='#82edc5';fb.textContent=`অ্যাকাউন্ট সেভ হয়েছে! Customer ID: ${cust.id} — এখন আপনি টিকিট কিনতে ও চ্যাট করতে পারবেন।`;}
+ if(feedback){feedback.style.color='var(--green)';feedback.textContent=`অ্যাকাউন্ট সেভ হয়েছে! Customer ID: ${cust.id} — এখন আপনি টিকিট কিনতে ও চ্যাট করতে পারবেন।`;}
+ return true;
 }
 
 function loginCustomer(){
- const loginKey=document.getElementById('accountPhone').value.trim();
- const pass=document.getElementById('accountPassword').value;
- const cust=rlCustomers.find(c=>(c.phone===loginKey||c.id===loginKey.toUpperCase())&&c.password===pass);
- if(!cust){document.getElementById('accountFeedback').textContent='আপনার মোবাইল/Customer ID বা পাসওয়ার্ড সঠিক নয়।';return}
- cust.lastLogin=new Date().toLocaleString('bn-BD');
- rlCurrent=cust.phone;
- saveCustomers();
- notifyAdminNewCustomer(cust,'লগইন করেছেন');
- renderAll();
- document.getElementById('accountFeedback').textContent=`লগইন সফল। স্বাগতম, ${cust.name} (${cust.id})`;
+ const feedback=document.getElementById('accountFeedback');
+ const loginKey=document.getElementById('accountPhone')?.value.trim()||'';
+ const pass=document.getElementById('accountPassword')?.value||'';
+ const cust=rlCustomers.find(c=>(String(c.phone)===loginKey||String(c.id||'').toUpperCase()===loginKey.toUpperCase())&&c.password===pass);
+ if(!cust){if(feedback)feedback.textContent='আপনার মোবাইল/Customer ID বা পাসওয়ার্ড সঠিক নয়।';return;}
+ const oldLogin=cust.lastLogin,oldCurrent=rlCurrent;
+ cust.lastLogin=new Date().toLocaleString('bn-BD');rlCurrent=cust.phone;
+ if(!saveCustomers()){cust.lastLogin=oldLogin;rlCurrent=oldCurrent;if(feedback)feedback.textContent='লগইন তথ্য সেভ হয়নি। আবার চেষ্টা করুন।';return;}
+ activeChatCustomer=cust.phone;renderAll();
+ if(feedback){feedback.style.color='var(--green)';feedback.textContent=`লগইন সফল। স্বাগতম, ${cust.name} (${cust.id})`;}
 }
 
 function logoutCustomer(){rlCurrent='';saveCustomers();updateCustomer();document.getElementById('accountFeedback').textContent='আপনি লগআউট করেছেন।'}
@@ -392,31 +412,61 @@ function orderTicket(i){
 
 function openChatArea(){go('portal')}
 function getThread(phone){return chats.filter(c=>c.phone===phone)}
-function sendCustomerMessage(){if(!rlCurrent){toast('চ্যাট করতে কাস্টমার লগইন করুন।');go('portal');return}let el=document.getElementById('customerChatInput'),text=el.value.trim();if(!text)return;chats.push({phone:rlCurrent,from:'customer',text,time:new Date().toLocaleString('bn-BD')});activeChatCustomer=rlCurrent;el.value='';save();renderCustomerChat();renderAdminInbox();toast('মেসেজ পাঠানো হয়েছে')}
+function sendCustomerMessage(){
+ if(!rlCurrent){toast('চ্যাট করতে কাস্টমার লগইন করুন।');go('portal');return;}
+ const el=document.getElementById('customerChatInput'),text=el?.value.trim()||'';
+ if(!text)return;
+ const cust=rlCustomers.find(c=>c.phone===rlCurrent);
+ const msg={phone:rlCurrent,customerId:cust?.id||'',customerName:cust?.name||'',customerAddress:cust?.address||'',from:'customer',text,time:new Date().toLocaleString('bn-BD'),createdAt:Date.now()};
+ chats.push(msg);
+ if(!save()){chats.pop();return;}
+ activeChatCustomer=rlCurrent;if(el)el.value='';renderCustomerChat();renderAdminInbox();toast('মেসেজ সেভ হয়েছে।');
+}
+
 function renderCustomerChat(){let box=document.getElementById('customerChatMessages');if(!box)return;if(!rlCurrent){box.innerHTML='<div class="empty">চ্যাট করতে আগে কাস্টমার পোর্টালে লগইন করুন।</div>';return}let thread=getThread(rlCurrent);box.innerHTML=thread.length?thread.map(c=>`<div class="bubble ${c.from==='customer'?'me':''}"><div>${escapeHtml(c.text)}</div><small class="muted">${c.from==='admin'?'দোকানদার':'আপনি'} • ${escapeHtml(c.time||'')}</small></div>`).join(''):'<div class="empty">দোকানদারকে প্রথম মেসেজ পাঠান।</div>';box.scrollTop=box.scrollHeight}
 
 function renderAdminInbox(){
  const list=document.getElementById('chatCustomerList');if(!list)return;
- const keys=[...new Set([...rlCustomers.map(c=>c.phone),...chats.map(c=>c.phone)])];
+ const keys=[...new Set([...rlCustomers.map(c=>c.phone),...chats.map(c=>c.phone)].filter(Boolean))];
+ keys.sort((a,b)=>{
+  const ta=Math.max(0,...getThread(a).map(m=>Number(m.createdAt)||0));
+  const tb=Math.max(0,...getThread(b).map(m=>Number(m.createdAt)||0));
+  return tb-ta;
+ });
  list.innerHTML=keys.length?keys.map(phone=>{
   const c=rlCustomers.find(x=>x.phone===phone);
-  const label=c?`${c.name} (${phone})`:phone;
-  return `<button class="inbox-person ${phone===activeChatCustomer?'active':''}" data-phone="${escapeHtml(phone)}"><b>${escapeHtml(label)}</b><div class="muted" style="font-size:10px">${escapeHtml(c?.address||'')} • ${getThread(phone).length}টি মেসেজ</div></button>`;
- }).join(''):'<div class="empty">এখনও কোনো কাস্টমার যুক্ত হননি।</div>';
+  const thread=getThread(phone),last=thread[thread.length-1];
+  const name=c?.name||last?.customerName||'নাম পাওয়া যায়নি';
+  const address=c?.address||last?.customerAddress||'ঠিকানা পাওয়া যায়নি';
+  return `<button class="inbox-person ${phone===activeChatCustomer?'active':''}" data-phone="${escapeHtml(phone)}"><b>${escapeHtml(name)} (${escapeHtml(phone)})</b><div class="muted" style="font-size:10px">${escapeHtml(address)}</div><div class="muted" style="font-size:10px">${escapeHtml(last?.text||'এখনও কোনো মেসেজ নেই')} • ${thread.length}টি মেসেজ</div></button>`;
+ }).join(''):'<div class="empty">এখনও কোনো কাস্টমার বা মেসেজ নেই।</div>';
  list.querySelectorAll('.inbox-person').forEach(btn=>btn.onclick=()=>selectAdminChat(btn.dataset.phone));
+ if(!activeChatCustomer&&keys.length)activeChatCustomer=keys[0];
  renderAdminThread();
 }
+
 function selectAdminChat(phone){activeChatCustomer=phone;renderAdminInbox()}
 function renderAdminThread(){
- const box=document.getElementById('adminChatMessages'),title=document.getElementById('adminChatTitle');if(!box)return;
- if(!activeChatCustomer){box.innerHTML='<div class="empty">কাস্টমারের নাম/নম্বর নির্বাচন করুন।</div>';title.textContent='একজন কাস্টমার বেছে নিন';return}
- const c=rlCustomers.find(x=>x.phone===activeChatCustomer);
- title.textContent='কাস্টমার: '+(c?`${c.name} (${c.phone})`:activeChatCustomer);
- const thread=getThread(activeChatCustomer);
- box.innerHTML=thread.length?thread.map(m=>`<div class="bubble ${m.from==='admin'?'me':''}"><div>${escapeHtml(m.text)}</div><small class="muted">${m.from==='admin'?'দোকানদার':'কাস্টমার'} • ${escapeHtml(m.time||'')}</small></div>`).join(''):'<div class="empty">এখনও কোনো চ্যাট হয়নি।</div>';
+ const box=document.getElementById('adminChatMessages'),title=document.getElementById('adminChatTitle'),details=document.getElementById('adminCustomerDetails');if(!box)return;
+ if(!activeChatCustomer){box.innerHTML='<div class="empty">কাস্টমারের নাম/নম্বর নির্বাচন করুন।</div>';if(title)title.textContent='একজন কাস্টমার বেছে নিন';if(details)details.textContent='কাস্টমারের তথ্য দেখতে তালিকা থেকে একজনকে নির্বাচন করুন।';return;}
+ const c=rlCustomers.find(x=>x.phone===activeChatCustomer),thread=getThread(activeChatCustomer),last=thread[thread.length-1];
+ const name=c?.name||last?.customerName||'নাম পাওয়া যায়নি',address=c?.address||last?.customerAddress||'ঠিকানা পাওয়া যায়নি';
+ if(title)title.textContent=`চ্যাট: ${name} (${activeChatCustomer})`;
+ const orderCount=sales.filter(x=>x.phone===activeChatCustomer).length;
+ if(details)details.innerHTML=`<b>কাস্টমারের সম্পূর্ণ তথ্য</b><div>নাম: ${escapeHtml(name)}</div><div>মোবাইল: ${escapeHtml(activeChatCustomer)}</div><div>ঠিকানা: ${escapeHtml(address)}</div><div>Customer ID: ${escapeHtml(c?.id||last?.customerId||'—')}</div><div>অ্যাকাউন্ট তৈরির সময়: ${escapeHtml(c?.created||'—')}</div><div>শেষ লগইন: ${escapeHtml(c?.lastLogin||'—')}</div><div>মোট অর্ডার: ${orderCount}</div>`;
+ box.innerHTML=thread.length?thread.map(m=>`<div class="bubble ${m.from==='admin'?'me':''}"><div>${escapeHtml(m.text)}</div><small class="muted">${m.from==='admin'?'দোকানদার':escapeHtml(m.customerName||name)} • ${escapeHtml(m.time||'')}</small></div>`).join(''):'<div class="empty">এই কাস্টমারের সঙ্গে এখনও কোনো চ্যাট হয়নি।</div>';
  box.scrollTop=box.scrollHeight;
 }
-function sendAdminReply(){if(!activeChatCustomer)return toast('আগে একজন কাস্টমার নির্বাচন করুন।');let el=document.getElementById('adminChatInput'),text=el.value.trim();if(!text)return;chats.push({phone:activeChatCustomer,from:'admin',text,time:new Date().toLocaleString('bn-BD')});el.value='';save();renderAdminInbox();if(rlCurrent===activeChatCustomer)renderCustomerChat();toast('কাস্টমারকে রিপ্লাই পাঠানো হয়েছে।')}
+
+function sendAdminReply(){
+ if(!activeChatCustomer)return toast('আগে একজন কাস্টমার নির্বাচন করুন।');
+ const el=document.getElementById('adminChatInput'),text=el?.value.trim()||'';if(!text)return;
+ const cust=rlCustomers.find(c=>c.phone===activeChatCustomer);
+ chats.push({phone:activeChatCustomer,customerId:cust?.id||'',customerName:cust?.name||'',customerAddress:cust?.address||'',from:'admin',text,time:new Date().toLocaleString('bn-BD'),createdAt:Date.now()});
+ if(!save()){chats.pop();return;}
+ if(el)el.value='';renderAdminInbox();if(rlCurrent===activeChatCustomer)renderCustomerChat();toast('রিপ্লাই সেভ হয়েছে।');
+}
+
 
 window.addEventListener('storage',e=>{
  if(['rl_customers','rl_sales','rl_chats','rl_sets'].includes(e.key)){
